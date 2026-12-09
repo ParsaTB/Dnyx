@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --color-ink: #e8edf5;
+  --color-muted: #929eaf;
+  --color-panel: #141a23;
+  --color-panel-raised: #1c2532;
+  --color-line: #2b3544;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background: #0a0f15;
+  color: var(--color-ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  min-width: 640px;
+  min-height: 100%;
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(80rem 44rem at 76% -14%, #29425a26, transparent 56%),
+    #0a0f15;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+header {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+:focus-visible {
+  outline: 2px solid #8ba9c9;
+  outline-offset: 3px;
+}
+.drag-region {
+  -webkit-app-region: drag;
+}
+.drag-region button,
+.drag-region a,
+.drag-region select,
+.no-drag {
+  -webkit-app-region: no-drag;
+}
