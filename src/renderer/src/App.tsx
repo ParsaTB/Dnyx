@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Wifi } from "lucide-react";
 
 import { TitleBar } from "./components/layout/TitleBar";
 
@@ -18,33 +18,36 @@ export function App() {
     <>
       <TitleBar />
 
-      <main className="min-h-screen mt-9">
+      <main className="mt-9 min-h-screen">
         <DashboardHeader />
 
-        <div className="grid min-h-[calc(100vh-54px)] grid-cols-[220px_minmax(0,1fr)] max-[900px]:grid-cols-[72px_minmax(0,1fr)]">
+        <div className="grid min-h-[calc(100vh-54px)] grid-cols-[244px_minmax(0,1fr)] max-[900px]:grid-cols-[78px_minmax(0,1fr)]">
           <DashboardSidebar profileCount={dns.profiles.length} />
 
-          <section className="mx-auto w-full max-w-[1050px] px-12 pb-20 pt-[54px] max-[900px]:px-7 max-[900px]:pt-[38px] max-[780px]:px-[22px] max-[780px]:pb-[50px] max-[780px]:pt-[30px]">
+          <section className="mx-auto w-full max-w-[1180px] px-12 pb-20 pt-12 max-[900px]:px-7 max-[900px]:pt-9 max-[780px]:px-5 max-[780px]:pb-12 max-[780px]:pt-7">
             {/* Overview */}
-
             <div
-              className="mb-[34px] flex items-start justify-between gap-6"
+              className="mb-9 flex items-start justify-between gap-6"
               id="overview"
             >
               <div>
-                <h1 className="m-0 text-[clamp(29px,3vw,39px)] font-semibold leading-[1.05] tracking-[-0.035em]">
-                  Your DNS, under control.
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/15 bg-sky-300/[0.06] px-2.5 py-1 text-[11px] font-medium text-sky-100">
+                  <Wifi size={13} aria-hidden="true" />
+                  Network control center
+                </div>
+                <h1 className="m-0 text-[clamp(30px,3vw,42px)] font-semibold leading-[1.04] tracking-[-0.045em] text-white">
+                  DNS that stays under your control.
                 </h1>
 
-                <p className="mt-3 max-w-[615px] text-[15px] leading-relaxed text-muted">
-                  Apply trusted resolvers, test their response time, and restore
-                  automatic DNS whenever you need.
+                <p className="mt-3 max-w-[610px] text-[15px] leading-7 text-muted">
+                  Apply trusted resolvers, check response time, and restore
+                  automatic DNS without leaving your desktop.
                 </p>
               </div>
 
               <button
                 type="button"
-                className="no-drag inline-flex min-h-[37px] items-center justify-center gap-2 rounded-[9px] bg-white/[0.05] px-[13px] text-[12.5px] font-semibold text-[#c4cbd9] transition hover:bg-white/[0.09] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+                className="no-drag inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.05] px-3.5 text-[12.5px] font-semibold text-[#d5deea] shadow-[0_8px_20px_#0206171a] transition duration-200 hover:border-sky-200/20 hover:bg-white/[0.09] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => void dns.load()}
                 disabled={dns.loading}
               >
@@ -73,10 +76,16 @@ export function App() {
               adapterIndex={dns.adapterIndex}
               currentDns={dns.currentDns}
               applying={dns.applying}
-              onAdapterChange={dns.setAdapterIndex}
-              onCopy={(value) => void dns.copyDns(value)}
+              onAdapterChange={async (newIndex) => {
+                if (dns.activeProfile?.id) {
+                  await dns.resetDns();
+                }
+
+                dns.setAdapterIndex(newIndex);
+              }}
+              onCopy={(value) => dns.copyDns(value)}
               activeProfile={dns.activeProfile}
-              onDisconnect={() => void dns.resetDns()}
+              onDisconnect={() => dns.resetDns()}
             />
 
             {/* DNS profiles */}

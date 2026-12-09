@@ -17,10 +17,10 @@ export default function NoticeBanner({
   return (
     <div
       className={cx(
-        "mb-[18px] -mt-4 flex items-center gap-[9px] rounded-[9px] px-3 py-[11px] text-[12.5px]",
+        "mb-5 -mt-3 flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-[12.5px] shadow-[0_12px_28px_#02061720]",
         isSuccess
-          ? "bg-emerald-400/10 text-emerald-200"
-          : "bg-rose-400/10 text-rose-200",
+          ? "border-emerald-300/15 bg-emerald-400/10 text-emerald-100"
+          : "border-rose-300/15 bg-rose-400/10 text-rose-100",
       )}
       role="status"
     >
@@ -34,7 +34,7 @@ export default function NoticeBanner({
 
       <button
         type="button"
-        className="ml-auto grid place-items-center text-current"
+        className="ml-auto grid size-8 place-items-center rounded-lg text-current transition hover:bg-white/10"
         aria-label="Dismiss message"
         onClick={onDismiss}
       >

@@ -40,23 +40,23 @@ export default function ConnectionPanel({
   return (
     <section
       className={cx(
-        "relative overflow-hidden rounded-[15px] border p-[25px_27px] shadow-[0_22px_50px_#0000001c] transition-colors duration-300 max-[780px]:p-[21px]",
+        "relative overflow-hidden rounded-2xl border p-7 shadow-[0_24px_64px_#02061740] transition-colors duration-300 max-[780px]:p-5",
         connected
-          ? "border-emerald-400/25 bg-[linear-gradient(112deg,#142e2a,#14231f_70%)]"
-          : "border-line bg-[linear-gradient(112deg,#19232f,#141a23_70%)]",
+          ? "border-emerald-300/25 bg-[radial-gradient(circle_at_100%_0%,#34d39919,transparent_34%),linear-gradient(120deg,#122a2a,#101d2a_72%)]"
+          : "border-sky-200/[0.13] bg-[radial-gradient(circle_at_100%_0%,#38bdf817,transparent_37%),linear-gradient(120deg,#15243a,#101a2a_72%)]",
       )}
       aria-labelledby="connection-title"
     >
       {/* Connection status */}
 
-      <div className="flex items-center justify-between gap-6 border-b border-white/[0.07] pb-6 max-[780px]:flex-wrap">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-6 border-b border-white/[0.08] pb-6 max-[780px]:flex-wrap">
+        <div className="flex items-center gap-3.5">
           <span
             className={cx(
-              "grid size-[50px] place-items-center rounded-xl",
+              "grid size-[52px] place-items-center rounded-2xl border",
               connected
-                ? "bg-emerald-400/10 text-emerald-300"
-                : "bg-[#8ba9c91c] text-[#a9c2dc]",
+                ? "border-emerald-300/15 bg-emerald-400/10 text-emerald-200"
+                : "border-sky-200/15 bg-sky-300/10 text-sky-200",
             )}
           >
             {connected ? (
@@ -70,17 +70,17 @@ export default function ConnectionPanel({
             <div className="mb-[5px] flex items-center gap-2">
               <span
                 className={cx(
-                  "size-1.5 rounded-full",
+                  "size-2 rounded-full",
                   connected
-                    ? "bg-emerald-400 shadow-[0_0_0_3px_#54d89a1a]"
-                    : "bg-[#778496]",
+                    ? "bg-emerald-400 shadow-[0_0_0_4px_#54d89a1a]"
+                    : "bg-[#8ba2bc] shadow-[0_0_0_4px_#aabbd018]",
                 )}
               />
 
               <p
                 className={cx(
-                  "m-0 text-[11px] font-semibold uppercase tracking-[0.045em]",
-                  connected ? "text-emerald-300" : "text-muted",
+                  "m-0 text-[10px] font-semibold uppercase tracking-[0.12em]",
+                  connected ? "text-emerald-200" : "text-[#afbed0]",
                 )}
               >
                 {connected
@@ -91,14 +91,14 @@ export default function ConnectionPanel({
 
             <h2
               id="connection-title"
-              className="m-0 text-lg font-semibold tracking-[-0.02em]"
+              className="m-0 text-xl font-semibold tracking-[-0.025em] text-white"
             >
               {connected
                 ? activeProfile.name
                 : selectedAdapter?.name ?? "No adapter detected"}
             </h2>
 
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1.5 text-xs leading-5 text-muted">
               {connected
                 ? "Your adapter is using this DNS profile."
                 : "Using automatic or custom DNS configuration."}
@@ -117,7 +117,7 @@ export default function ConnectionPanel({
 
       <div className="flex items-center justify-between gap-6 pt-5 max-[780px]:flex-wrap">
         <div>
-          <span className="mb-[9px] block text-[11px] font-semibold uppercase tracking-[0.045em] text-muted">
+          <span className="mb-2.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9bacc1]">
             Current DNS servers
           </span>
 
@@ -128,10 +128,10 @@ export default function ConnectionPanel({
                   key={server}
                   type="button"
                   className={cx(
-                    "inline-flex items-center gap-[7px] rounded-[7px] border px-2 py-[5px] font-mono text-xs transition",
+                    "inline-flex min-h-8 items-center gap-[7px] rounded-lg border px-2.5 py-1 font-mono text-xs transition duration-200 active:scale-[0.98]",
                     connected
-                      ? "border-emerald-400/20 bg-emerald-950/30 text-emerald-100 hover:border-emerald-400/50"
-                      : "border-[#354354] bg-[#0c121a] text-[#c8d5e3] hover:border-[#6686a6] hover:text-[#edf4fb]",
+                      ? "border-emerald-300/20 bg-emerald-950/30 text-emerald-100 hover:border-emerald-300/50"
+                      : "border-sky-200/15 bg-[#091321]/65 text-[#d5e1ee] hover:border-sky-200/40 hover:text-white",
                   )}
                   onClick={() => onCopy(server)}
                   title="Copy DNS address"
@@ -153,7 +153,7 @@ export default function ConnectionPanel({
             type="button"
             disabled={applying || adapterIndex === null}
             onClick={onDisconnect}
-            className="inline-flex min-h-[37px] items-center justify-center gap-2 rounded-[9px] border border-emerald-400/25 bg-emerald-400/[0.07] px-[13px] text-[12.5px] font-semibold text-emerald-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/[0.12] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-400/[0.08] px-3.5 text-[12.5px] font-semibold text-emerald-100 transition duration-200 hover:border-emerald-300/40 hover:bg-emerald-400/[0.14] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {applying ? (
               <RefreshCw size={16} className="animate-spin" />
@@ -167,7 +167,7 @@ export default function ConnectionPanel({
       </div>
 
       {connected && (
-        <div className="mt-5 flex items-center gap-2 border-t border-emerald-400/10 pt-4 text-[11px] text-emerald-200/70">
+        <div className="mt-5 flex items-center gap-2 border-t border-emerald-400/10 pt-4 text-[11px] text-emerald-100/75">
           <ShieldCheck size={14} />
           DNS protection is active through {activeProfile.name}.
         </div>

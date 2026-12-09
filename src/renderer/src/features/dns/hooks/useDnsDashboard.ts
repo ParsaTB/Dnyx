@@ -14,9 +14,7 @@ type ProfileInput = Omit<DnsProfile, "id"> & {
   id?: string;
 };
 
-function normalizeDnsServers(
-  servers: (string | null | undefined)[],
-): string[] {
+function normalizeDnsServers(servers: (string | null | undefined)[]): string[] {
   return [
     ...new Set(
       servers
@@ -40,6 +38,15 @@ function matchesDnsProfile(currentDns: string[], profile: DnsProfile): boolean {
   return (
     configuredServers.length === profileServers.length &&
     configuredServers.every((server, index) => server === profileServers[index])
+  );
+}
+
+function getRecommendedAdapter(
+  adapters: NetworkAdapter[],
+): NetworkAdapter | undefined {
+  return adapters.find(
+    (adapter) =>
+      adapter.hasDefaultRoute && adapter.status.toLowerCase() === "up",
   );
 }
 
@@ -91,11 +98,15 @@ export function useDnsDashboard() {
 
       if (previousStillExists) return previous;
 
-      const activeAdapter = latest.find(
-        (adapter) => adapter.status.toLowerCase() === "up",
-      );
+      const recommended = getRecommendedAdapter(latest);
 
-      return activeAdapter?.interfaceIndex ?? latest[0]?.interfaceIndex ?? null;
+      return (
+        recommended?.interfaceIndex ??
+        latest.find((adapter) => adapter.status.toLowerCase() === "up")
+          ?.interfaceIndex ??
+        latest[0].interfaceIndex ??
+        null
+      );
     });
   }, []);
 

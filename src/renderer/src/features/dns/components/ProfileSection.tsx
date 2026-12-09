@@ -30,16 +30,19 @@ export function ProfilesSection({
 }: ProfilesSectionProps) {
   return (
     <section className="mt-12" id="profiles" aria-labelledby="profiles-title">
-      <div className="mb-[15px] flex items-end justify-between gap-6 max-[780px]:items-start">
+      <div className="mb-5 flex items-end justify-between gap-6 max-[780px]:items-start">
         <div>
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-200/80">
+            Resolver library
+          </p>
           <h2
             id="profiles-title"
-            className="m-0 text-[21px] font-semibold tracking-[-0.025em]"
+            className="m-0 text-[22px] font-semibold tracking-[-0.03em] text-white"
           >
             DNS profiles
           </h2>
 
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-[13px] leading-5 text-muted">
             Test a resolver before you switch. Applying changes requires Windows
             approval.
           </p>
@@ -47,7 +50,7 @@ export function ProfilesSection({
 
         <button
           type="button"
-          className="inline-flex min-h-[37px] items-center justify-center gap-2 rounded-[9px] bg-[#8ba9c9] px-[13px] text-[12.5px] font-semibold text-[#101923] shadow-[0_7px_20px_#8ba9c91c] transition hover:bg-[#a1bad4] active:translate-y-px"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-3.5 text-[12.5px] font-semibold text-[#052e2b] shadow-[0_10px_24px_#34d3992b] transition duration-200 hover:bg-emerald-300 active:scale-[0.98]"
           onClick={onCreate}
         >
           <Plus size={17} />
@@ -55,7 +58,7 @@ export function ProfilesSection({
         </button>
       </div>
 
-      <div className="grid">
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0d1727]/75 shadow-[0_18px_46px_#02061726]">
         {profiles.map((profile) => (
           <ProfileCard
             key={profile.id}
@@ -71,8 +74,8 @@ export function ProfilesSection({
         ))}
 
         {profiles.length === 0 && (
-          <div className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
-            <p className="text-sm font-medium text-ink">No DNS profiles yet</p>
+          <div className="px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-ink">No DNS profiles yet</p>
 
             <p className="mt-2 text-xs text-muted">
               Create a profile to get started.

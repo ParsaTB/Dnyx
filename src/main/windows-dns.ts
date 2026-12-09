@@ -26,14 +26,58 @@ function parseJson<T>(value: string): T {
   return JSON.parse(value) as T;
 }
 
+
+
 export async function getAdapters(): Promise<NetworkAdapter[]> {
-  const script = `$adapters = Get-NetAdapter | Where-Object { $_.Status -ne 'Disabled' }; $result = foreach ($adapter in $adapters) { $dns = @(Get-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses; [pscustomobject]@{ interfaceIndex = [int]$adapter.ifIndex; name = $adapter.Name; status = $adapter.Status.ToString(); dnsServers = @($dns) } }; @($result) | ConvertTo-Json -Compress`;
+  const script = `
+    $defaultRouteIndexes = @(
+      Get-NetRoute \`
+        -AddressFamily IPv4 \`
+        -DestinationPrefix '0.0.0.0/0' \`
+        -PolicyStore ActiveStore \`
+        -ErrorAction SilentlyContinue |
+      Select-Object -ExpandProperty InterfaceIndex -Unique
+    )
+
+    $adapters = Get-NetAdapter |
+      Where-Object { $_.Status -ne 'Disabled' }
+
+    $result = foreach ($adapter in $adapters) {
+      $dns = @(
+        Get-DnsClientServerAddress \`
+          -InterfaceIndex $adapter.ifIndex \`
+          -AddressFamily IPv4 \`
+          -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.ServerAddresses }
+      )
+
+      [pscustomobject]@{
+        interfaceIndex = [int]$adapter.ifIndex
+        name = $adapter.Name
+        status = $adapter.Status.ToString()
+        dnsServers = @($dns)
+        hasDefaultRoute = [bool](
+          $defaultRouteIndexes -contains [int]$adapter.ifIndex
+        )
+      }
+    }
+
+    ConvertTo-Json -InputObject @($result) -Compress -Depth 3
+  `;
+
   const raw = await runPowerShell(script);
+
+  console.log("PowerShell RAW:", raw);
+
   const parsed = parseJson<NetworkAdapter[] | NetworkAdapter>(raw);
-  return (Array.isArray(parsed) ? parsed : [parsed]).filter((adapter) =>
-    Number.isInteger(adapter.interfaceIndex),
+
+  console.log("Parsed adapters:", parsed);
+
+  return (Array.isArray(parsed) ? parsed : [parsed]).filter(
+    (adapter) => Number.isInteger(adapter.interfaceIndex),
   );
 }
+
 
 function psLiteral(value: string) {
   return `'${value.replace(/'/g, "''")}'`;
