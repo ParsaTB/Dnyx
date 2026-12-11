@@ -17,7 +17,7 @@
 
 ## Preview
 
-![Dnyx dashboard preview](./docs/images/dashboard.png)
+![Dnyx dashboard preview](https://i.imageupload.app/e6ff7d347198a9f5f42c.png)
 
 ## Features
 
