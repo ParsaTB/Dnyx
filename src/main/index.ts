@@ -10,9 +10,22 @@ import {
   profileSchema,
 } from "./validation";
 import { applyDns, checkDns, getAdapters, resetDns } from "./windows-dns";
+import { createTray } from "./tray";
+import { flushDnsCache } from "./windows-dns";
 
 let mainWindow: BrowserWindow | null = null;
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL);
+const windowIcon = app.isPackaged
+  ? path.join(process.resourcesPath, "icon.ico")
+  : path.join(app.getAppPath(), "build", "icon.ico");
+
+app.setAppUserModelId("com.parsatb.dnyx");
+
+app.setName("Dnyx");
+
+if (process.platform === "win32") {
+  app.setAppUserModelId("com.parsatb.dnyx");
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -20,16 +33,18 @@ function createWindow() {
     minWidth: 980,
     height: 780,
     minHeight: 640,
-    backgroundColor: "#0a0c12",
+    backgroundColor: "#080f1d",
     show: false,
-  
+
     titleBarStyle: "hidden",
     titleBarOverlay: {
-      color: "#0d1018",
+      color: "#080f1d",
       symbolColor: "#b8c0d0",
-      height: 26,
+      height: 29,
     },
-  
+
+    icon: windowIcon,
+
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -38,22 +53,27 @@ function createWindow() {
       webSecurity: true,
     },
   });
-  mainWindow.webContents.openDevTools({ mode: "detach" });
+  // mainWindow.webContents.openDevTools({ mode: "detach" });
+
   mainWindow.once("ready-to-show", () => mainWindow?.show());
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     void shell.openExternal(url);
     return { action: "deny" };
   });
+
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if (!url.startsWith(process.env.VITE_DEV_SERVER_URL ?? "file://"))
       event.preventDefault();
   });
+
   if (isDevelopment) void mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL!);
   else void mainWindow.loadFile(path.join(__dirname, "../../dist/index.html"));
 }
 
 function registerIpc() {
   ipcMain.handle("profiles:list", () => listProfiles());
+
   ipcMain.handle("profiles:save", async (_event, input) => {
     const profile = profileSchema.parse(input);
     const all = await listProfiles();
@@ -69,6 +89,7 @@ function registerIpc() {
     await saveCustomProfiles([...withoutExisting, next]);
     return listProfiles();
   });
+
   ipcMain.handle("profiles:remove", async (_event, id: unknown) => {
     const safeId = typeof id === "string" ? id : "";
     const all = await listProfiles();
@@ -78,14 +99,18 @@ function registerIpc() {
     await saveCustomProfiles(all.filter((item) => item.id !== safeId));
     return listProfiles();
   });
+
   ipcMain.handle("network:adapters", () => getAdapters());
+
   ipcMain.handle("network:check", (_event, server) =>
     checkDns(checkServerSchema.parse(server)),
   );
+
   ipcMain.handle("network:apply", async (_event, index, servers) => {
     const interfaceIndex = adapterSchema.parse(index);
     const validServers = normalizeServers(dnsServersSchema.parse(servers));
     const adapters = await getAdapters();
+
     if (!adapters.some((adapter) => adapter.interfaceIndex === interfaceIndex))
       throw new Error("Selected network adapter was not found.");
     try {
@@ -99,6 +124,7 @@ function registerIpc() {
       };
     }
   });
+
   ipcMain.handle("network:reset", async (_event, index) => {
     const interfaceIndex = adapterSchema.parse(index);
     try {
@@ -117,10 +143,45 @@ function registerIpc() {
 app.whenReady().then(() => {
   registerIpc();
   createWindow();
+
+  createTray(() => mainWindow, {
+    disconnectDns: async () => {
+      const adapters = await getAdapters();
+
+      // Find the active adapter responsible for the default route.
+      const activeAdapters = adapters.filter(
+        (adapter) =>
+          adapter.hasDefaultRoute && adapter.status.toLowerCase() === "up",
+      );
+
+      if (activeAdapters.length === 0) {
+        throw new Error("No active default-route adapter was found.");
+      }
+
+      // Avoid changing an arbitrary adapter when the route is ambiguous.
+      if (activeAdapters.length > 1) {
+        throw new Error(
+          "Multiple active default-route adapters found. Please select an adapter from the dashboard.",
+        );
+      }
+
+      await resetDns(activeAdapters[0].interfaceIndex);
+
+      // Fetch the actual DNS configuration after resetting.
+      const updatedAdapters = await getAdapters();
+
+      // Notify the renderer.
+      mainWindow?.webContents.send("network:adapters-changed", updatedAdapters);
+    },
+
+    flushDnsCache,
+  });
+
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });

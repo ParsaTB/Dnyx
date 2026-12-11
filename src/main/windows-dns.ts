@@ -26,8 +26,6 @@ function parseJson<T>(value: string): T {
   return JSON.parse(value) as T;
 }
 
-
-
 export async function getAdapters(): Promise<NetworkAdapter[]> {
   const script = `
     $defaultRouteIndexes = @(
@@ -67,17 +65,12 @@ export async function getAdapters(): Promise<NetworkAdapter[]> {
 
   const raw = await runPowerShell(script);
 
-  console.log("PowerShell RAW:", raw);
-
   const parsed = parseJson<NetworkAdapter[] | NetworkAdapter>(raw);
 
-  console.log("Parsed adapters:", parsed);
-
-  return (Array.isArray(parsed) ? parsed : [parsed]).filter(
-    (adapter) => Number.isInteger(adapter.interfaceIndex),
+  return (Array.isArray(parsed) ? parsed : [parsed]).filter((adapter) =>
+    Number.isInteger(adapter.interfaceIndex),
   );
 }
-
 
 function psLiteral(value: string) {
   return `'${value.replace(/'/g, "''")}'`;
@@ -103,6 +96,12 @@ export async function applyDns(interfaceIndex: number, servers: string[]) {
 
 export async function resetDns(interfaceIndex: number) {
   await runElevated("reset", interfaceIndex);
+}
+
+export async function flushDnsCache() {
+  const script = `Clear-DnsClientCache -ErrorAction Stop`;
+  
+  await runPowerShell(script, 8_000);
 }
 
 export async function checkDns(server: string): Promise<DnsCheck> {

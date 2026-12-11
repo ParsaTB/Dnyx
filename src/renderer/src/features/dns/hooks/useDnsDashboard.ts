@@ -134,7 +134,7 @@ export function useDnsDashboard() {
   }, [refreshNetwork, showNotice]);
 
   useEffect(() => {
-    void load();
+    load();
   }, [load]);
 
   useEffect(() => {
@@ -239,6 +239,17 @@ export function useDnsDashboard() {
       setApplying(false);
     }
   }, [adapterIndex, refreshNetwork, showNotice]);
+
+  useEffect(() => {
+    const unsubscribe = window.dns.network.onAdaptersChanged(
+      (adapters)=> {
+        setAdapters(adapters);
+      }
+    )
+
+    return unsubscribe;
+  }, [])
+  
 
   const saveProfile = useCallback(
     async (profile: ProfileInput) => {

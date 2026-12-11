@@ -39,5 +39,8 @@ export type DnsApi = {
     apply(interfaceIndex: number, servers: string[]): Promise<ApplyResult>;
     reset(interfaceIndex: number): Promise<ApplyResult>;
     check(server: string): Promise<DnsCheck>;
+    onAdaptersChanged(
+      callback: (adapters: NetworkAdapter[]) => void,
+    ): () => void;
   };
 };

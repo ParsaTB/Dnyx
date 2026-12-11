@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { DnsApi } from '../shared/types'
+import type { DnsApi, NetworkAdapter } from '../shared/types'
 
 const api: DnsApi = {
   profiles: {
@@ -12,6 +12,19 @@ const api: DnsApi = {
     apply: (interfaceIndex, servers) => ipcRenderer.invoke('network:apply', interfaceIndex, servers),
     reset: (interfaceIndex) => ipcRenderer.invoke('network:reset', interfaceIndex),
     check: (server) => ipcRenderer.invoke('network:check', server),
+    onAdaptersChanged: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        adapters: NetworkAdapter[],
+      ) => callback(adapters);
+  
+      ipcRenderer.on("network:adapters-changed", listener);
+  
+      return () => {
+        ipcRenderer.removeListener("network:adapters-changed", listener);
+      };
+    },
+  
   },
 }
 

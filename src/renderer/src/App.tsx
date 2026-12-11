@@ -1,4 +1,4 @@
-import { RefreshCw, Wifi } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { TitleBar } from "./components/layout/TitleBar";
 
@@ -19,7 +19,7 @@ export function App() {
       <TitleBar />
 
       <main className="mt-9 min-h-screen">
-        <DashboardHeader />
+        {/* <DashboardHeader /> */}
 
         <div className="grid min-h-[calc(100vh-54px)] grid-cols-[244px_minmax(0,1fr)] max-[900px]:grid-cols-[78px_minmax(0,1fr)]">
           <DashboardSidebar profileCount={dns.profiles.length} />
@@ -31,10 +31,6 @@ export function App() {
               id="overview"
             >
               <div>
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/15 bg-sky-300/[0.06] px-2.5 py-1 text-[11px] font-medium text-sky-100">
-                  <Wifi size={13} aria-hidden="true" />
-                  Network control center
-                </div>
                 <h1 className="m-0 text-[clamp(30px,3vw,42px)] font-semibold leading-[1.04] tracking-[-0.045em] text-white">
                   DNS that stays under your control.
                 </h1>
