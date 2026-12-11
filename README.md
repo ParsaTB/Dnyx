@@ -1,36 +1,75 @@
-# DNS Desk
+ <div align="center">
+  <img src="./build/icon.ico" width="96" alt="Dnyx logo" />
 
-DNS Desk is a local-first Windows DNS profile manager built with Electron, React, TypeScript, and Tailwind CSS v4.
+  # Dnyx
+
+  **A simple, local-first DNS manager for Windows.**
+
+  Manage DNS profiles, test resolvers, and control your network settings — all from one clean desktop app.
+
+  ![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?logo=windows&logoColor=white)
+  ![Electron](https://img.shields.io/badge/Electron-37-47848F?logo=electron&logoColor=white)
+  ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+</div>
+
+---
+
+## Preview
+
+![Dnyx dashboard preview](./docs/images/dashboard.png)
 
 ## Features
 
-- Built-in Cloudflare, Google, Quad9, and AdGuard DNS profiles
-- Custom named profiles, stored locally in Electron's user-data directory
-- Network-adapter selection and current-DNS visibility
-- Resolver-specific DNS lookup and latency test
-- Apply a profile or restore automatic DNS through a Windows UAC prompt
-- Sandboxed renderer, context-isolated preload bridge, strict IPC validation, and no shell interpolation of user-controlled values
+- **DNS Profiles** — Switch between trusted providers like Cloudflare, Google, Quad9, and AdGuard.
+- **Custom Profiles** — Create, edit, and manage your own DNS configurations.
+- **Network Management** — View available network adapters and their current DNS settings.
+- **DNS Testing** — Check resolver availability and measure response latency.
+- **One-click Switching** — Apply a DNS profile or restore automatic DNS settings.
+- **System Tray** — Access essential controls without opening the dashboard.
+- **Quick Actions** — Disconnect DNS, flush the DNS cache, restart, or quit directly from the tray.
+- **Local-first** — Profile data is stored locally on your device.
 
-## Development
+## Built With
 
-```powershell
-npm install
-npm run dev
+- [Electron](https://www.electronjs.org/)
+- [React](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [Vite](https://vite.dev/)
+
+## Getting Started
+
+### Requirements
+
+- Windows 10 or later
+- Node.js 22+
+- pnpm
+
+### Development
+
+```bash
+git clone https://github.com/ParsaTB/Dnyx.git
+cd Dnyx
+
+pnpm install
+pnpm dev
 ```
 
-## Validation
+### Build
 
-```powershell
-npm run typecheck
-npm test
-npm run build
+```bash
+pnpm build
 ```
 
-`npm run build` emits `dist/` for the renderer and `dist-electron/` for Electron's main/preload code. Run it on Windows: the network implementation uses built-in Windows PowerShell DNS cmdlets.
+To create a Windows installer:
 
-## Extending safely
+```bash
+pnpm dist:win
+```
 
-- Add user-facing UI in `src/renderer/src/`.
-- Add a new capability via the narrow API in `src/preload/index.ts`.
-- Validate every IPC payload in `src/main/validation.ts` before it reaches `src/main/` services.
-- Keep OS operations in `src/main/windows-dns.ts`; do not expose Node or Electron APIs to the renderer.
+The application uses native Windows PowerShell networking commands, so DNS operations are designed for Windows.
+
+## License
+
+No license has been specified yet.
